@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#081426" />
+  <meta name="description" content="A private, browser-based research assistant that summarizes documents locally." />
+  <title>ResearchAI — Smart Research Assistant</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">R</span>
+        <span>Research<span class="brand-light">AI</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" id="navWorkspace"><span>▤</span> Workspace</button>
+      <button class="nav-item" id="navHistory"><span>◷</span> Recent documents</button>
+      <div class="sidebar-note">
+        <div class="privacy-icon">⌑</div>
+        <strong>Private by design</strong>
+        <p>Your documents are processed in this browser. They are not uploaded to an AI API.</p>
+      </div>
+      <div class="sidebar-footer">LOCAL AI WORKSPACE <span class="status-dot"></span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR PERSONAL RESEARCH WORKSPACE</div>
+          <h1>Smart Research Assistant</h1>
+          <p class="subtitle">Turn long documents into clear, useful insights.</p>
+        </div>
+        <div class="local-pill"><span class="status-dot"></span> Browser-based AI</div>
+      </header>
+
+      <section class="workspace-grid" id="workspace">
+        <div class="left-column">
+          <section class="panel input-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="section-kicker">STEP 01</div>
+                <h2>Add your research</h2>
+              </div>
+              <span class="small-tag">PDF · DOCX · TXT</span>
+            </div>
+
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <input id="fileInput" type="file" accept=".pdf,.docx,.txt,application/pdf,text/plain" hidden />
+              <span class="upload-icon">↑</span>
+              <strong>Drop a document here</strong>
+              <span>or <u>browse files</u> from your computer</span>
+              <small>For best results, start with a text-based PDF or a document under 20 MB.</small>
+            </label>
+
+            <div class="file-row hidden" id="fileInfo">
+              <div class="file-symbol">▤</div>
+              <div class="file-meta"><strong id="fileName">Document</strong><span id="fileSize"></span></div>
+              <button class="icon-button" id="removeFile" title="Remove document" aria-label="Remove document">×</button>
+            </div>
+
+            <div class="or-divider"><span>OR PASTE TEXT</span></div>
+            <textarea id="sourceText" placeholder="Paste an article, report, research paper, or any text you want to understand..." spellcheck="true"></textarea>
+            <div class="input-footer">
+              <span id="wordCount">0 words</span>
+              <button class="text-button" id="clearText">Clear text</button>
+            </div>
+          </section>
+
+          <section class="panel options-panel">
+            <div class="panel-heading compact">
+              <div>
+                <div class="section-kicker">STEP 02</div>
+                <h2>Choose your analysis</h2>
+              </div>
+            </div>
+            <label class="field-label" for="summaryLength">Summary length</label>
+            <select id="summaryLength">
+              <option value="short">Short — quick overview</option>
+              <option value="medium" selected>Medium — balanced detail</option>
+              <option value="long">Detailed — more context</option>
+            </select>
+            <div class="analysis-options">
+              <label class="check-option"><input type="checkbox" id="includeKeyPoints" checked /> <span><b>Key points</b><small>Main ideas and findings</small></span></label>
+              <label class="check-option"><input type="checkbox" id="includeKeywords" checked /> <span><b>Keywords</b><small>Important recurring terms</small></span></label>
+            </div>
+            <button class="primary-button" id="analyzeButton" disabled>
+              <span>✦</span> Analyze document
+            </button>
+            <div class="model-status" id="modelStatus">AI model will download when you start your first analysis.</div>
+          </section>
+        </div>
+
+        <div class="right-column">
+          <section class="panel results-panel">
+            <div class="results-header">
+              <div>
+                <div class="section-kicker">YOUR RESULTS</div>
+                <h2>Research overview</h2>
+              </div>
+              <button class="secondary-button" id="downloadButton" disabled>↓ Export TXT</button>
+            </div>
+            <div class="empty-state" id="emptyState">
+              <div class="empty-illustration"><span>✧</span><span>▤</span><span>✦</span></div>
+              <h3>Your insights will appear here</h3>
+              <p>Add a document or paste text, then select <b>Analyze document</b> to get started.</p>
+            </div>
+            <div class="loading-state hidden" id="loadingState">
+              <div class="spinner"></div>
+              <h3 id="loadingTitle">Preparing your analysis…</h3>
+              <p id="loadingMessage">The AI model may need to download the first time.</p>
+              <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+            </div>
+            <div class="results-content hidden" id="resultsContent">
+              <div class="result-block">
+                <div class="result-title"><span class="result-icon">✧</span><h3>Executive summary</h3></div>
+                <p id="summaryResult"></p>
+              </div>
+              <div class="result-block hidden" id="keyPointsBlock">
+                <div class="result-title"><span class="result-icon">☷</span><h3>Key points</h3></div>
+                <ul id="keyPointsResult"></ul>
+              </div>
+              <div class="result-block hidden" id="keywordsBlock">
+                <div class="result-title"><span class="result-icon">⌕</span><h3>Keywords</h3></div>
+                <div class="keyword-list" id="keywordsResult"></div>
+              </div>
+              <div class="result-footnote">AI-generated results can contain mistakes. Check important claims against the original document.</div>
+            </div>
+          </section>
+
+          <section class="panel ask-panel">
+            <div class="panel-heading compact">
+              <div>
+                <div class="section-kicker">EXPLORE FURTHER</div>
+                <h2>Ask about your document</h2>
+              </div>
+              <span class="small-tag">OPTIONAL MODEL</span>
+            </div>
+            <p class="ask-description">Ask a question and get an answer based on the text you added.</p>
+            <div class="question-row">
+              <input id="questionInput" type="text" placeholder="e.g. What are the main conclusions?" disabled />
+              <button id="askButton" class="ask-button" disabled>Ask</button>
+            </div>
+            <div id="answerBox" class="answer-box hidden"></div>
+            <div class="model-status" id="qaStatus">Question answering loads a separate, smaller model when first used.</div>
+          </section>
+        </div>
+      </section>
+
+      <section class="history-view hidden" id="historyView">
+        <div class="history-heading"><div><div class="section-kicker">YOUR WORK</div><h2>Recent documents</h2></div><button class="secondary-button" id="backToWorkspace">← Back to workspace</button></div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <footer class="app-footer">
+        <span>ResearchAI · Local-first document analysis</span>
+        <span>AI output should always be reviewed.</span>
+      </footer>
+    </main>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
